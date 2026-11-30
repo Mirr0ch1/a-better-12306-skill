@@ -35,7 +35,7 @@ metadata:
 
 先进入本 skill 目录（下文用 `<skill-dir>` 表示）：
 
-- OpenClaw / ClawHub 安装：`<workdir>/skills/a-better-12306-skill`
+- OpenClaw / ClawHub 安装：客户端报告的 skills 目录（CLI 可能是 `<workdir>/skills/@mirr0ch1/a-better-12306-skill`）
 - omp / opencode / codebuddy 共享安装：`~/.agents/skills/a-better-12306-skill`
 - 直接 clone 仓库：仓库根目录就是 skill 目录
 

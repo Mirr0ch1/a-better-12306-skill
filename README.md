@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Mirr0ch1/a-better-12306-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Mirr0ch1/a-better-12306-skill/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE)
-[![ClawHub](https://img.shields.io/badge/ClawHub-a--better--12306--skill-5b4bff.svg)](https://clawhub.ai/Mirr0ch1/skills/a-better-12306-skill)
+[![ClawHub](https://img.shields.io/badge/ClawHub-a--better--12306--skill-5b4bff.svg)](https://clawhub.ai/mirr0ch1/skills/a-better-12306-skill)
 
 一个面向 AI agent 的中国铁路 12306 skill：把余票、席别、车型、经停、换乘、下单和候补串成一个入口。
 
@@ -23,12 +23,12 @@
 ### 方式一：ClawHub（OpenClaw）
 
 ```bash
-openclaw skills install @Mirr0ch1/a-better-12306-skill
+openclaw skills install @mirr0ch1/a-better-12306-skill
 # 或
-clawhub install @Mirr0ch1/a-better-12306-skill
+clawhub install @mirr0ch1/a-better-12306-skill
 ```
 
-安装后 skill 位于 `<workdir>/skills/a-better-12306-skill`。
+安装后 skill 位于客户端报告的目录；ClawHub CLI 当前会写到 `<workdir>/skills/@mirr0ch1/a-better-12306-skill`。
 
 ### 方式二：git clone
 
@@ -156,7 +156,7 @@ clawhub --workdir "$PWD" skill publish . \
 ClawHub 发布会先进入安全扫描队列，通过后才会出现在搜索和安装入口；查看状态：
 
 ```bash
-clawhub skill publication @Mirr0ch1/a-better-12306-skill --version 1.0.1
+clawhub skill publication @mirr0ch1/a-better-12306-skill --version 1.0.1
 ```
 
 ## 开发
