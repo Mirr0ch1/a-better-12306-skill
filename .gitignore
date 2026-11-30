@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# local 12306 runtime state
+cache/
+data/
+*.log
+.env
+.env.*
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ClawHub install metadata
+.clawhub/
+.clawdhub/

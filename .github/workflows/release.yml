@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  github-release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify tag and SKILL.md version
+        id: version
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = tag[1:] if tag.startswith("v") else tag
+          skill = pathlib.Path("SKILL.md").read_text(encoding="utf-8")
+          match = re.search(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$", skill, re.M)
+          if not match:
+              sys.exit("SKILL.md frontmatter is missing a semver version")
+          if match.group(1) != version:
+              sys.exit(f"tag {tag} != SKILL.md version {match.group(1)}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+          print(f"version={version}")
+          PY
+
+      - name: Extract release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          version = os.environ["VERSION"]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = rf"^##\s*\[?{re.escape(version)}\]?[^\n]*\n(.*?)(?=^##\s|\Z)"
+          match = re.search(pattern, text, re.M | re.S)
+          notes = match.group(1).strip() if match else f"Release {version}"
+          pathlib.Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md
+
+  clawhub:
+    name: Publish to ClawHub
+    needs: github-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Publish skill
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+          VERSION: ${{ needs.github-release.outputs.version }}
+          SLUG: a-better-12306-skill
+        run: |
+          if [ -z "$CLAWHUB_TOKEN" ]; then
+            echo "::error::CLAWHUB_TOKEN secret is missing; add it with: clawhub token | gh secret set CLAWHUB_TOKEN -R $GITHUB_REPOSITORY"
+            exit 1
+          fi
+
+          npm install -g clawhub@0.27.0
+          clawhub login --token "$CLAWHUB_TOKEN"
+
+          OWNER="$(clawhub whoami)"
+          if clawhub inspect "@$OWNER/$SLUG" --version "$VERSION" --json >/dev/null 2>&1; then
+            echo "ClawHub already has $OWNER/$SLUG@$VERSION; nothing to do."
+            exit 0
+          fi
+
+          clawhub --workdir "$GITHUB_WORKSPACE" skill publish . \
+            --slug "$SLUG" \
+            --name "A Better 12306 Skill" \
+            --version "$VERSION" \
+            --categories lifestyle,productivity \
+            --topics "12306,china-railway,train-tickets,travel,high-speed-rail" \
+            --source-repo "$GITHUB_REPOSITORY" \
+            --source-commit "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF_NAME" \
+            --source-path "." \
+            --changelog "GitHub release $GITHUB_REF_NAME: https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+
+          echo "Published $OWNER/$SLUG@$VERSION to ClawHub (pending security checks may delay listing)."
