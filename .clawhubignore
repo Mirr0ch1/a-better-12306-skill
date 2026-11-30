@@ -9,3 +9,13 @@ __pycache__/
 .DS_Store
 .clawhub/
 .clawdhub/
+
+# runtime artifacts that must never be published
+release-notes.md
+*.tmp
+*.bak
+12306_*.png
+*_qr*.png
+cookies*.json
+*cookie*.json
+credentials*.json

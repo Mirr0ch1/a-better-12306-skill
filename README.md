@@ -159,13 +159,30 @@ ClawHub 发布会先进入安全扫描队列，通过后才会出现在搜索和
 clawhub skill publication @mirr0ch1/a-better-12306-skill --version 1.0.1
 ```
 
-## 开发
+## 本地安装与开发
+
+本机运行时不要把 `~/.agents/skills/...` 软链到开发仓库：ClawHub 发布的是整个目录（除 ignore 文件），
+软链会让运行时产生的二维码、缓存、Cookie 等未跟踪文件直接出现在仓库里。推荐安装一份只含 HEAD 内容的副本：
 
 ```bash
+# 安装/更新本机 skill（复制 HEAD，不建立软链）
+scripts/install-local.sh
+
+# 开发检查
 python3 -m pip install requests
+python3 scripts/check_release.py      # 发布前凭据/运行产物检查
 python3 -m py_compile scripts/rail.py
 python3 -m unittest discover -s tests -v
 ```
+
+凭据存放位置固定在本仓库之外：
+
+- 后端 Cookie/登录态：`~/.local/share/12306-skill/backends/.../cache/`
+- 车站缓存：`~/.cache/12306-rail/`
+- 配置：`~/.config/rail12306/`
+- 登录/支付二维码：系统临时目录（`/tmp`），失败时才回退到后端目录
+
+`check_release.py` 会扫描 git 跟踪和未忽略的文件，发现 token、私钥、Cookie 文件名或二维码图片时直接失败；CI 和 ClawHub 发布工作流都会先跑它。
 
 ## License
 

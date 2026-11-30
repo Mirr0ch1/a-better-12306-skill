@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Added `scripts/check_release.py` to fail on credential-like content or runtime artifacts before CI/release.
+- Added `scripts/install-local.sh` so the live skill is a copy of HEAD, not a symlink into the dev checkout.
+- Hardened `.gitignore` / `.clawhubignore` for QR images, cookies, credentials, temp and release-note files.
+- Documented where cookies, caches, config and QR codes are stored (all outside the repository).
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
