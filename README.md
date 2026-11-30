@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Mirr0ch1/a-better-12306-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Mirr0ch1/a-better-12306-skill/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE)
-[![ClawHub](https://img.shields.io/badge/ClawHub-a--better--12306--skill-5b4bff.svg)](https://clawhub.ai/)
+[![ClawHub](https://img.shields.io/badge/ClawHub-a--better--12306--skill-5b4bff.svg)](https://clawhub.ai/Mirr0ch1/skills/a-better-12306-skill)
 
 一个面向 AI agent 的中国铁路 12306 skill：把余票、席别、车型、经停、换乘、下单和候补串成一个入口。
 
